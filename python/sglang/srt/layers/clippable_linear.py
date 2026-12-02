@@ -207,7 +207,7 @@ class ClippableGLUParallelLinear(nn.Module):
         # expects per-shard loading.  Wrap the original weight_loader so that
         # a call *without* shard_id (the generic load_weights path) splits
         # automatically.
-        orig_loader = self.linear.weight.weight_loader
+        orig_loader = self.linear.weight_loader
 
         def _fused_weight_loader(param, loaded_weight, loaded_shard_id=None):
             if loaded_shard_id is not None:
@@ -216,7 +216,7 @@ class ClippableGLUParallelLinear(nn.Module):
             orig_loader(param, loaded_weight[:half], 0)
             orig_loader(param, loaded_weight[half:], 1)
 
-        self.linear.weight.weight_loader = _fused_weight_loader
+        self.linear.weight_loader = _fused_weight_loader
 
         self.input_min = nn.parameter.Buffer(torch.tensor(-_INF), persistent=False)
         self.input_max = nn.parameter.Buffer(torch.tensor(_INF), persistent=False)
